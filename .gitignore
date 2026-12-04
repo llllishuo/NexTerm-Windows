@@ -1,0 +1,34 @@
+# dependencies
+node_modules/
+
+# generated
+dist/
+release/*
+!release/*.exe
+release/win-unpacked/
+release/NexTerm-win-x64/
+release/*.yml
+release/*.blockmap
+build/installer.nsh
+
+# runtime data: sessions, logs, saved passwords — never commit
+data/
+*.log
+out.log
+err.log
+
+# test artifacts
+tools/sftp_root/
+tools/host_ed25519
+tools/_vofa_*.txt
+inst*.png
+p*.png
+shot*.png
+final.png
+
+# editor / os
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.dsh-project-memory/
