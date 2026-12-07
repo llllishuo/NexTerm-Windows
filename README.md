@@ -15,13 +15,20 @@
 
 ## 安装 / 运行
 
+**直接下载**（[Releases](https://codeberg.org/cargo/NexTerm-Windows/releases)）：
+
 | 方式 | 说明 |
 |---|---|
-| **安装版**（推荐） | 运行 `NexTerm-Setup-1.0.0-x64.exe`，可自选安装目录、创建开始菜单与桌面快捷方式、带卸载程序 |
-| **便携版** | `NexTerm-1.0.0-x64-portable.exe` — 单个 exe，双击即用，数据存在同目录 `data\` |
-| 免安装文件夹版 | `release\NexTerm-win-x64\NexTerm.exe`（`npm run pack` 生成） |
+| **安装版**（推荐） | `NexTerm-Setup-1.0.0-x64.exe`，可自选安装目录、创建开始菜单与桌面快捷方式、带卸载程序 |
+| **便携版** | `NexTerm-1.0.0-x64-portable.exe`，单个 exe，双击即用，数据存在同目录 `data\` |
+
+两个文件也放在仓库的 `release/` 目录里。
+
+| 源码方式 | 命令 |
+|---|---|
 | 源码运行 | `npm start`（会先构建再启动） |
-| 重新打包 | `npm run dist`（安装版 + 便携版）、`npm run pack`（文件夹版） |
+| 安装版 + 便携版 | `npm run dist` → `release\` |
+| 免安装文件夹版 | `npm run pack` → `release\NexTerm-win-x64\` |
 
 > 从带 `ELECTRON_RUN_AS_NODE=1` 环境变量的终端启动时，需先 `Remove-Item Env:\ELECTRON_RUN_AS_NODE`。
 
