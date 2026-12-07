@@ -3,12 +3,8 @@ node_modules/
 
 # generated
 dist/
-release/*
-!release/*.exe
-release/win-unpacked/
-release/NexTerm-win-x64/
-release/*.yml
-release/*.blockmap
+# 安装包只发布到 Releases（GitHub 单文件上限 100 MiB），不进 git
+release/
 build/installer.nsh
 
 # runtime data: sessions, logs, saved passwords — never commit

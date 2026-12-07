@@ -15,14 +15,14 @@
 
 ## 安装 / 运行
 
-**直接下载**（[Releases](https://codeberg.org/cargo/NexTerm-Windows/releases)）：
+**直接下载**（[GitHub Releases](https://github.com/llllishuo/NexTerm-Windows/releases)）：
 
 | 方式 | 说明 |
 |---|---|
 | **安装版**（推荐） | `NexTerm-Setup-1.0.0-x64.exe`，可自选安装目录、创建开始菜单与桌面快捷方式、带卸载程序 |
 | **便携版** | `NexTerm-1.0.0-x64-portable.exe`，单个 exe，双击即用，数据存在同目录 `data\` |
 
-两个文件也放在仓库的 `release/` 目录里。
+安装包不进 git（GitHub 单文件上限 100 MiB），只作为 Release 附件发布；`npm run dist` 可在本地重新生成。
 
 | 源码方式 | 命令 |
 |---|---|
@@ -184,6 +184,14 @@ data/          运行数据（会话、设置、日志、加密密码）
 - VOFA+ 的画布控件（仪表盘/摇杆/3D 等）未复刻，NexTerm 提供按钮/滑块/开关/数值控件
 - 未实现：Rlogin、TAPI 拨号、Telnet/SSL、SSH1、打印、Kermit、XMODEM/YMODEM 接收、VOFA+ 图片传输协议
 - 安装包未做代码签名，首次运行可能出现 SmartScreen 提示（选择"更多信息 → 仍要运行"）
+
+## 仓库
+
+<https://github.com/llllishuo/NexTerm-Windows> — 源码与 Releases（安装版 / 便携版）。
+
+```powershell
+npm ci && npm run dist   # 本地重新生成安装包到 release\
+```
 
 ## 许可
 
