@@ -11,8 +11,9 @@ import { Sidebar } from './Sidebar';
 import { TabBar, Workspace, BottomBar, StatusBar, setDisplay } from './Workspace';
 import { SessionEditor } from './SessionEditor';
 import { SettingsDialog, CommandDialog, ImportDialog, EditorDialog, MainPrompt, Palette } from './Dialogs';
+import { LanScanDialog } from './LanScan';
 import { views, wireIpc } from './term';
-import { closeDialog, openDialog, editSession, importSecureCRTFlow, importVofaFlow, quickConnect, toggleLog, withView, sendFileXY, runScriptFile, saveBuffer } from './actions';
+import { closeDialog, openDialog, editSession, importSecureCRTFlow, importVofaFlow, quickConnect, toggleLog, withView, sendFileXY, runScriptFile, saveBuffer, openLanScan } from './actions';
 import { sessionSummary } from '../shared/defaults';
 import { togglePlot } from './plot/config';
 
@@ -24,6 +25,9 @@ function TitleBar() {
     { label: '从 SecureCRT 导入…', icon: 'import', action: importSecureCRTFlow },
     { label: '从 VOFA+ 导入…', icon: 'activity', action: importVofaFlow },
     { label: '演示信号源（测试绘图）', icon: 'activity', action: () => quickConnect('demo') },
+    '-',
+    { label: '扫描局域网 SSH…', icon: 'radar', action: () => openLanScan(22) },
+    { label: '新建蓝牙会话…', icon: 'bluetooth', action: () => editSession({ protocol: 'bluetooth' }) },
     '-',
     { label: '运行脚本…', icon: 'script', disabled: !activePaneId(), action: () => runScriptFile() },
     { label: 'XMODEM-1K 发送…', icon: 'upload', disabled: !activePaneId(), action: () => sendFileXY('xmodem1k') },
@@ -95,7 +99,8 @@ function Welcome() {
           </section>
         </div>
         <div class="wl-actions">
-          <button class="wl-card" onClick={() => editSession(null)}><Icon name="plus" size={20} /><b>新建会话</b><span>串口 / SSH / Telnet / 本地</span></button>
+          <button class="wl-card" onClick={() => editSession(null)}><Icon name="plus" size={20} /><b>新建会话</b><span>串口 / SSH / Telnet / 蓝牙 / 本地</span></button>
+          <button class="wl-card" onClick={() => openLanScan(22)}><Icon name="radar" size={20} /><b>扫描局域网</b><span>发现 SSH 主机并直连</span></button>
           <button class="wl-card" onClick={importSecureCRTFlow}><Icon name="import" size={20} /><b>导入 SecureCRT</b><span>会话、命令、关键字、配色</span></button>
           <button class="wl-card" onClick={() => quickConnect('powershell')}><Icon name="terminal" size={20} /><b>本地终端</b><span>PowerShell</span></button>
           <button class="wl-card" onClick={() => quickConnect('demo')}><Icon name="activity" size={20} /><b>波形绘图</b><span>演示信号 · FireWater / JustFloat</span></button>
@@ -128,6 +133,7 @@ function DialogHost() {
     case 'command': return <CommandDialog {...p} />;
     case 'import': return <ImportDialog {...p} />;
     case 'editor': return <EditorDialog {...p} />;
+    case 'lanscan': return <LanScanDialog {...p} />;
   }
   return null;
 }

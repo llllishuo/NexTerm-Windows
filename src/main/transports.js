@@ -23,11 +23,10 @@ class Transport extends EventEmitter {
 }
 
 class SerialTransport extends Transport {
-  open() {
-    const { SerialPort } = require('serialport');
+  // subclasses (e.g. Bluetooth SPP) can override how the port configuration is derived
+  portConfig() {
     const s = this.session.serial;
-    if (!s.path) throw new Error('未选择串口');
-    const port = new SerialPort({
+    return {
       path: s.path,
       baudRate: Number(s.baudRate) || 115200,
       dataBits: Number(s.dataBits) || 8,
@@ -38,13 +37,20 @@ class SerialTransport extends Transport {
       hupcl: false,
       autoOpen: false,
       highWaterMark: 1024 * 256,
-    });
+    };
+  }
+  open() {
+    const { SerialPort } = require('serialport');
+    const s = this.session.serial;
+    const cfg = this.portConfig();
+    if (!cfg.path) throw new Error('未选择串口');
+    const port = new SerialPort(cfg);
     this.port = port;
     port.on('data', (d) => this.emit('data', d));
     port.on('error', (e) => this._closed('串口错误: ' + e.message, e));
     port.on('close', (e) => this._closed(e && e.disconnected ? '串口已断开（设备被拔出？）' : '串口已关闭'));
     port.open((err) => {
-      if (err) { this._closed('无法打开 ' + s.path + ': ' + err.message, err); return; }
+      if (err) { this._closed('无法打开 ' + cfg.path + ': ' + err.message, err); return; }
       const sig = {};
       if (s.flow !== 'rts') sig.rts = s.rts !== false;
       if (s.flow !== 'dsr') sig.dtr = s.dtr !== false;
@@ -193,6 +199,20 @@ class LocalTransport extends Transport {
   close() { try { this.p && this.p.kill(); } catch {} this._closed('已断开'); }
 }
 
+// Bluetooth SPP: Windows maps a paired serial-profile device to a virtual COM port, so the data
+// path is the serial driver. Baud rate is nominal (the radio ignores it).
+class BtTransport extends SerialTransport {
+  portConfig() {
+    const bt = this.session.bt || {};
+    const base = super.portConfig();
+    if (!bt.comPort) throw new Error('该蓝牙设备没有 SPP 串口（请先在 Windows 中配对，或改用支持串口的模块）');
+    return { ...base, path: bt.comPort, baudRate: Number(bt.baudRate) || 115200, rtscts: false, xon: false, xoff: false };
+  }
+  open() {
+    try { super.open(); } catch (e) { this._closed(e.message, e); }
+  }
+}
+
 // --- UDP (VOFA+ style: bind a local port, send to remote ip:port; replies go to last sender) ---
 class UdpTransport extends Transport {
   open() {
@@ -311,4 +331,4 @@ class DemoTransport extends Transport {
   close() { clearInterval(this.timer); this.timer = null; this._closed('演示信号源已停止'); }
 }
 
-module.exports = { Transport, SerialTransport, PipeTransport, RawTransport, TelnetTransport, LocalTransport, UdpTransport, TcpServerTransport, DemoTransport };
+module.exports = { Transport, SerialTransport, BtTransport, PipeTransport, RawTransport, TelnetTransport, LocalTransport, UdpTransport, TcpServerTransport, DemoTransport };

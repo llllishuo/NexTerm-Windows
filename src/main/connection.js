@@ -3,14 +3,14 @@
 const { EventEmitter } = require('events');
 const path = require('path');
 const iconv = require('iconv-lite');
-const { SerialTransport, PipeTransport, RawTransport, TelnetTransport, LocalTransport, UdpTransport, TcpServerTransport, DemoTransport } = require('./transports');
+const { SerialTransport, BtTransport, PipeTransport, RawTransport, TelnetTransport, LocalTransport, UdpTransport, TcpServerTransport, DemoTransport } = require('./transports');
 const { SshTransport } = require('./ssh');
 const { SessionLogger } = require('./logger');
 const { parseSendString } = require('../shared/escape');
 const { sessionSummary } = require('../shared/defaults');
 
 const TRANSPORTS = {
-  serial: SerialTransport, pipe: PipeTransport, raw: RawTransport,
+  serial: SerialTransport, bluetooth: BtTransport, pipe: PipeTransport, raw: RawTransport,
   telnet: TelnetTransport, local: LocalTransport, ssh: SshTransport,
   udp: UdpTransport, tcpserver: TcpServerTransport, demo: DemoTransport,
 };

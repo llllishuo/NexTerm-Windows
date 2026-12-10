@@ -1,6 +1,6 @@
 {
   "name": "nexterm",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "NexTerm - modern serial / SSH / Telnet terminal with waveform plotting (SecureCRT & VOFA+ compatible)",
   "author": {
     "name": "cargo",
@@ -68,7 +68,8 @@
     "asarUnpack": [
       "**/node_modules/node-pty/**",
       "**/node_modules/@serialport/**",
-      "**/node_modules/serialport/**"
+      "**/node_modules/serialport/**",
+      "src/main/bluetooth/bt.ps1"
     ],
     "win": {
       "icon": "assets/icon.ico",

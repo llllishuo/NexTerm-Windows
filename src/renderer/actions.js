@@ -102,6 +102,11 @@ export async function importVofaFlow() {
   toast(`已导入 VOFA+：${add.length} 条命令，${sAdd.length} 个会话`, 'ok', 5000);
 }
 
+// ---------- LAN scan ----------
+export function openLanScan(port) {
+  return openDialog('lanscan', { presetPort: port || 22 });
+}
+
 // ---------- quick connect ----------
 // "ssh root@1.2.3.4:2222", "root@host", "telnet host 23", "COM3 115200 8N1", "com5", "raw host:port", "cmd", "powershell"
 export function parseQuick(text) {
@@ -120,6 +125,10 @@ export function parseQuick(text) {
   if ((m = /^(ssh|telnet|raw)\s+(.+)$/i.exec(t))) {
     s.protocol = m[1].toLowerCase();
     return hostInto(s, m[2]) && s;
+  }
+  if (/^bt$/i.test(t)) {
+    s.protocol = 'bluetooth'; s.name = '蓝牙串口';
+    return s;
   }
   if ((m = /^demo(?:\s+(firewater|justfloat|fw|jf))?(?:\s+(\d+))?(?:\s+(\d+))?$/i.exec(t))) {
     s.protocol = 'demo';
@@ -158,8 +167,12 @@ function hostInto(s, rest) {
 }
 
 export async function quickConnect(text, save = false) {
+  const m = /^(?:lan|scan)(?:\s+(\d+))?$/i.exec(String(text || '').trim());
+  if (m) { openLanScan(m[1] ? +m[1] : 22); return true; }
   const s = parseQuick(text);
   if (!s) { toast('无法识别：' + text, 'warn'); return false; }
+  // a bluetooth session needs a device picked first, so open the editor instead of dialing
+  if (s.protocol === 'bluetooth' && !(s.bt && s.bt.comPort)) { editSession(s); return true; }
   if (save) openSession(upsertSession(s)); else openSession(s);
   return true;
 }

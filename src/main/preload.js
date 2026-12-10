@@ -20,6 +20,15 @@ contextBridge.exposeInMainWorld('nx', {
   shell: { open: inv('shell:open'), show: inv('shell:show'), external: inv('shell:external') },
   file: { write: inv('file:write'), read: inv('file:read'), readBytes: inv('file:readBytes') },
   clipboard: { write: inv('clipboard:write'), read: inv('clipboard:read') },
+  bt: {
+    radio: inv('bt:radio'), known: inv('bt:known'), comports: inv('bt:comports'),
+    scan: inv('bt:scan'), pair: inv('bt:pair'), services: inv('bt:services'),
+    openSettings: inv('bt:settings'), onDevice: on('bt:device'),
+  },
+  lan: {
+    subnets: inv('lan:subnets'), scan: inv('lan:scan'), stop: inv('lan:stop'),
+    onResult: on('lan:result'), onProgress: on('lan:progress'),
+  },
   pathForFile: (f) => (webUtils ? webUtils.getPathForFile(f) : f.path),
   importSecureCRT: inv('import:securecrt'),
   importGuess: inv('import:guess'),

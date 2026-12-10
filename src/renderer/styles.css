@@ -484,3 +484,43 @@ select.input { padding-right: 6px; }
 .proto-opt.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--bg1)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent); }
 .rules { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
 .rule-row { display: flex; align-items: center; gap: 6px; width: 100%; }
+
+/* ---------- bluetooth ---------- */
+.bt-panel { display: flex; flex-direction: column; gap: 10px; }
+.bt-head { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 8px; background: var(--bg1); border: 1px solid var(--line); color: var(--fg1); font-size: 12.5px; }
+.bt-head .ico { color: #4f9dff; }
+.bt-cols { display: grid; grid-template-columns: 1fr 240px; gap: 14px; }
+.bt-list { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--bg1); min-height: 220px; }
+.bt-list-head { display: flex; align-items: center; gap: 6px; padding: 8px 10px; font-size: 12px; font-weight: 600; color: var(--fg2); border-bottom: 1px solid var(--line); }
+.bt-list-head small { font-weight: 400; color: var(--fg3); }
+.bt-row { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-bottom: 1px solid var(--line); }
+.bt-row:last-child { border-bottom: 0; }
+.bt-row:hover { background: var(--hover); }
+.bt-row.on { background: color-mix(in srgb, var(--accent) 12%, transparent); box-shadow: inset 3px 0 0 var(--accent); }
+.bt-name { min-width: 0; }
+.bt-name b { display: block; font-size: 13px; color: var(--fg0); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bt-name small { color: var(--fg3); font-size: 11px; }
+.bt-side { display: flex; flex-direction: column; gap: 10px; }
+
+/* ---------- lan scan ---------- */
+.lan-subnets { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
+.lan-subnet { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--line2); background: var(--bg1); cursor: pointer; position: relative; }
+.lan-subnet.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--bg1)); }
+.lan-subnet input { position: absolute; top: 8px; right: 8px; accent-color: var(--accent); }
+.lan-subnet b { font-size: 12.5px; color: var(--fg0); }
+.lan-subnet span { font-size: 11.5px; color: var(--fg2); }
+.lan-subnet small { font-size: 11px; color: var(--fg3); }
+.lan-progress { display: flex; align-items: center; gap: 10px; margin: 12px 0 4px; font-size: 12px; color: var(--fg2); }
+.lan-progress .bar { flex: 1; height: 6px; }
+.lan-results { margin-top: 12px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.lan-toolbar { display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: var(--bg3); border-bottom: 1px solid var(--line); font-size: 12px; color: var(--fg1); }
+.lan-list { max-height: 300px; overflow: auto; background: var(--bg1); }
+.lan-row { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-bottom: 1px solid var(--line); font-size: 12.5px; }
+.lan-row:last-child { border-bottom: 0; }
+.lan-row:hover { background: var(--hover); }
+.lan-badge { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 4px; letter-spacing: .3px; }
+.lan-badge.ssh { background: color-mix(in srgb, var(--ok) 20%, transparent); color: var(--ok); }
+.lan-badge.other { background: var(--bg4); color: var(--fg2); }
+.lan-row b { min-width: 130px; }
+.lan-row b small { color: var(--fg3); }
+.lan-banner { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--fg2); font-size: 11.5px; }

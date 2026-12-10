@@ -56,6 +56,8 @@ const P = {
   play: 'm6 3 14 9-14 9z',
   stop: 'M6 6h12v12H6z',
   bolt: 'M13 2 3 14h9l-1 8 10-12h-9z',
+  bluetooth: 'm7 7 10 10-5 5V2l5 5L7 17',
+  radar: 'M19.07 4.93a10 10 0 0 1 0 14.14M4.93 19.07a10 10 0 0 1 0-14.14M15.5 8.5a5 5 0 0 1 0 7M8.5 15.5a5 5 0 0 1 0-7M12 12h.01',
 };
 
 export function Icon({ name, size = 16, class: cls = '', style, fill }) {
@@ -68,4 +70,4 @@ export function Icon({ name, size = 16, class: cls = '', style, fill }) {
   );
 }
 
-export const PROTO_ICON = { serial: 'usb', ssh: 'server', telnet: 'globe', raw: 'plug', pipe: 'pipe', local: 'terminal', udp: 'send', tcpserver: 'link', demo: 'activity' };
+export const PROTO_ICON = { serial: 'usb', bluetooth: 'bluetooth', ssh: 'server', telnet: 'globe', raw: 'plug', pipe: 'pipe', local: 'terminal', udp: 'send', tcpserver: 'link', demo: 'activity' };

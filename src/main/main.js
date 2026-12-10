@@ -158,6 +158,42 @@ handle('file:readBytes', (p) => fs.readFileSync(p));
 handle('clipboard:write', (t) => clipboard.writeText(t));
 handle('clipboard:read', () => clipboard.readText());
 
+// ---------- bluetooth ----------
+const bt = require('./bluetooth');
+handle('bt:radio', () => bt.radio());
+handle('bt:known', () => bt.known());
+handle('bt:comports', () => bt.comports());
+handle('bt:scan', async (seconds) => bt.scan(seconds, (d) => send('bt:device', d)));
+handle('bt:pair', (id, pin) => bt.pair(id, pin));
+handle('bt:services', (id) => bt.services(id));
+handle('bt:settings', () => shell.openExternal('ms-settings:bluetooth'));
+
+// ---------- LAN scan ----------
+const lan = require('./lanscan');
+let lanJob = null;
+handle('lan:subnets', () => lan.listSubnets());
+handle('lan:stop', () => { if (lanJob) { lanJob.cancelled = true; lanJob = null; return true; } return false; });
+handle('lan:scan', async (opts) => {
+  if (lanJob) lanJob.cancelled = true;
+  const job = { cancelled: false };
+  lanJob = job;
+  const hosts = (opts.hosts && opts.hosts.length)
+    ? opts.hosts
+    : (opts.subnets || []).flatMap((cidr) => {
+      const m = /^(\d+\.\d+\.\d+\.\d+)\/(\d+)$/.exec(cidr);
+      if (!m) return lan.parseRange(cidr);
+      return lan.hostsOf({ network: m[1], prefix: Number(m[2]) }, Number(opts.cap) || 4096);
+    });
+  const res = await lan.scan(
+    { hosts, port: opts.port || 22, timeout: opts.timeout || 400, concurrency: opts.concurrency || 128, readBanner: opts.readBanner !== false },
+    {
+      onResult: (r) => { if (!job.cancelled) send('lan:result', r); },
+      onProgress: (p) => { if (!job.cancelled) send('lan:progress', p); },
+    });
+  if (lanJob === job) lanJob = null;
+  return { total: res.total, elapsed: res.elapsed, cancelled: job.cancelled, results: res.results };
+});
+
 // ---------- import ----------
 function guessSecureCRT() {
   const cands = [];

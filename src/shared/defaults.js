@@ -3,6 +3,7 @@
 
 const PROTOCOLS = {
   serial: { label: '串口', short: 'COM' },
+  bluetooth: { label: '蓝牙', short: 'BT' },
   ssh: { label: 'SSH2', short: 'SSH' },
   telnet: { label: 'Telnet', short: 'TEL' },
   raw: { label: 'Raw TCP', short: 'TCP' },
@@ -31,6 +32,7 @@ function defaultSession() {
     host: '', port: 22, username: '',
     auth: { savePassword: false, keyFile: '', useAgent: true },
     serial: { path: '', baudRate: 115200, dataBits: 8, parity: 'none', stopBits: 1, flow: 'none', dtr: true, rts: true },
+    bt: { name: '', address: '', id: '', comPort: '', kind: 'classic', baudRate: 115200 },
     pipe: { name: '' },
     local: { shell: 'powershell.exe', args: '', cwd: '' },
     udp: { localPort: 1347, remoteHost: '127.0.0.1', remotePort: 1346, bindHost: '0.0.0.0', followSender: true },
@@ -117,6 +119,7 @@ function sessionSummary(s) {
       return `${s.serial.path || '?'} ${s.serial.baudRate} ${s.serial.dataBits}${p}${s.serial.stopBits}`;
     }
     case 'ssh': return `${s.username ? s.username + '@' : ''}${s.host}:${s.port || 22}`;
+    case 'bluetooth': return s.bt.comPort ? `${s.bt.name || s.bt.address || '蓝牙'} (${s.bt.comPort})` : (s.bt.name || s.bt.address || '未选择蓝牙设备');
     case 'telnet': return `${s.host}:${s.port || 23}`;
     case 'raw': return `${s.host}:${s.port}`;
     case 'pipe': return `\\\\.\\pipe\\${s.pipe.name}`;

@@ -315,6 +315,8 @@ export function Palette({ mode }) {
     const cmds = mode === 'connect' ? [] : [
       ['plus', '新建会话…', () => editSession(null), 'Ctrl+Shift+N'],
       ['import', '从 SecureCRT 导入…', importSecureCRTFlow],
+      ['radar', '扫描局域网 SSH…', () => import('./actions').then((m) => m.openLanScan(22))],
+      ['bluetooth', '新建蓝牙会话…', () => editSession({ protocol: 'bluetooth' })],
       ['activity', '从 VOFA+ 导入…', () => import('./actions').then((m) => m.importVofaFlow())],
       ['activity', '演示信号源（测试绘图）', () => quickConnect('demo')],
       ['settings', '打开设置', () => import('./actions').then((m) => m.openDialog('settings')), 'Ctrl+,'],

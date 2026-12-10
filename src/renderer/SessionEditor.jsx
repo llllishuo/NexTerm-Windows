@@ -3,7 +3,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { Modal, Btn, Field, Toggle, Select, Seg } from './ui';
 import { Icon, PROTO_ICON } from './icons';
 import { BAUD_RATES, ENCODINGS, LOG_TOKENS, PROTOCOLS, normalizeSession, sessionSummary } from '../shared/defaults';
-import { getState, useStore, refreshPorts, allFolders, upsertSession } from './state';
+import { getState, useStore, refreshPorts, allFolders, upsertSession, ask } from './state';
 import { BUILTIN_SCHEMES } from './schemes';
 import { PROTOCOLS as PLOT_PROTOCOLS } from './plot/engine';
 
@@ -199,6 +199,9 @@ function ConnTab({ s, setS, bind, upd, ports, pw, setPw, hasPw }) {
       </Field>
     </div>;
   }
+  if (p === 'bluetooth') {
+    return <BtPanel s={s} setS={setS} bind={bind} upd={upd} />;
+  }
   if (p === 'pipe') {
     return <div class="form-grid"><Field label="管道名称" wide hint="例如虚拟机串口 com_1，对应 \\.\pipe\com_1"><input class="input" {...bind('pipe.name')} /></Field></div>;
   }
@@ -270,6 +273,108 @@ function ConnTab({ s, setS, bind, upd, ports, pw, setPw, hasPw }) {
       </Field>
     </>}
   </div>;
+}
+
+function BtPanel({ s, setS, bind, upd }) {
+  const [radio, setRadio] = useState(null);
+  const [devices, setDevices] = useState([]);
+  const [ports, setPorts] = useState([]);
+  const [busy, setBusy] = useState('');
+  const [err, setErr] = useState('');
+  const bt = s.bt || {};
+
+  const load = async () => {
+    try {
+      const [r, d, c] = await Promise.all([nx.bt.radio(), nx.bt.known(), nx.bt.comports()]);
+      setRadio(r); setDevices(d); setPorts(c);
+    } catch (e) { setErr(String(e.message || e).replace(/^Error invoking remote method '[^']+': /, '')); }
+  };
+  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    const off = nx.bt.onDevice((d) => setDevices((list) => (list.some((x) => (x.mac || x.id) === (d.mac || d.id)) ? list : [...list, d])));
+    return off;
+  }, []);
+
+  const scan = async () => {
+    setBusy('scan'); setErr('');
+    try { const r = await nx.bt.scan(8); if (r.devices.length) setDevices((l) => mergeDevices(l, r.devices)); }
+    catch (e) { setErr(String(e.message || e).replace(/^Error invoking remote method '[^']+': /, '')); }
+    setBusy('');
+    nx.bt.comports().then(setPorts).catch(() => {});
+  };
+
+  const pair = async (d) => {
+    const pin = await ask({ type: 'text', title: `配对 ${d.name}`, message: '配对码（固定 PIN 的模块一般是 1234 / 0000；留空则使用系统默认流程）', value: '1234', okText: '配对' });
+    if (pin === null) return;
+    setBusy('pair:' + d.mac); setErr('');
+    try {
+      const r = await nx.bt.pair(d.id, pin.trim());
+      if (!r.ok) setErr('配对未成功：' + r.status);
+      await load();
+    } catch (e) { setErr(String(e.message || e).replace(/^Error invoking remote method '[^']+': /, '') + '\n提示：部分设备需要在窗口内点“确定”确认配对码'); }
+    setBusy('');
+  };
+
+  const pick = (d) => {
+    const com = (ports.find((x) => d.mac && x.mac === d.mac) || {}).comPort || '';
+    setS(set(set(s, 'bt.name', d.name), 'bt', { name: d.name, address: d.mac, id: d.id, comPort: com, kind: d.kind, baudRate: bt.baudRate || 115200 }));
+  };
+
+  const sp = ports.find((x) => bt.comPort === x.comPort);
+  return <div class="bt-panel">
+    <div class="bt-head">
+      <Icon name="bluetooth" size={16} />
+      <span>{radio ? (radio.hasAdapter ? (radio.enabled ? '蓝牙已开启' : '蓝牙已关闭') : '未检测到蓝牙适配器') : '正在检测蓝牙…'}</span>
+      <span class="grow" />
+      <Btn small icon="refresh" onClick={load} title="刷新已配对设备与串口">刷新</Btn>
+      <Btn small icon="settings" onClick={() => nx.bt.openSettings()} title="打开 Windows 蓝牙设置（用于添加/删除设备）">系统设置</Btn>
+      <Btn small kind="primary" icon="search" onClick={scan} disabled={busy === 'scan'}>{busy === 'scan' ? '扫描中…' : '扫描附近设备'}</Btn>
+    </div>
+    {radio && !radio.enabled && <div class="warn-box">蓝牙适配器已关闭：请在 Windows 设置中打开蓝牙，或检查飞行模式 / 驱动。</div>}
+    {err && <div class="err-box" style={{ whiteSpace: 'pre-wrap' }}>{err}</div>}
+    <div class="bt-cols">
+      <div class="bt-list">
+        <div class="bt-list-head">设备 <small>（配对后 Windows 会为串口模块分配 COM 口）</small></div>
+        {devices.map((d) => {
+          const com = (ports.find((x) => d.mac && x.mac === d.mac) || {}).comPort;
+          const sel = (bt.mac || bt.id) && (bt.mac === d.mac || bt.id === d.id);
+          return <div class={`bt-row ${sel ? 'on' : ''}`} key={d.id || d.mac}>
+            <Icon name={d.kind === 'ble' ? 'activity' : 'bluetooth'} size={15} class={d.kind === 'ble' ? 'p-raw' : 'p-telnet'} />
+            <div class="grow bt-name">
+              <b>{d.name}</b>
+              <small class="mono">{d.mac || '—'} · {d.kind === 'ble' ? 'BLE' : '经典蓝牙'}{d.paired ? ' · 已配对' : ''}{com ? ' · ' + com : ''}{d.rssi != null ? ' · ' + d.rssi + ' dBm' : ''}</small>
+            </div>
+            {!d.paired && <Btn small kind="ghost" onClick={() => pair(d)} disabled={busy === 'pair:' + d.mac}>{busy === 'pair:' + d.mac ? '…' : '配对'}</Btn>}
+            <Btn small kind={sel ? 'primary' : ''} onClick={() => pick(d)}>{sel ? '已选' : '选用'}</Btn>
+          </div>;
+        })}
+        {!devices.length && <div class="empty-hint small">没有发现设备。点「扫描附近设备」，或先在 Windows 蓝牙设置里添加设备。</div>}
+      </div>
+      <div class="bt-side">
+        <Field label="当前设备"><input class="input" value={bt.name || ''} onInput={(e) => setS(set(s, 'bt.name', e.currentTarget.value))} placeholder="未选择" /></Field>
+        <Field label="MAC 地址"><input class="input mono" value={bt.address || ''} onInput={(e) => setS(set(s, 'bt.address', e.currentTarget.value))} /></Field>
+        <Field label="SPP 串口" hint="经典蓝牙串口模块（HC-05/06、JDY-31 等）配对后会出现 COM 口">
+          <Select value={bt.comPort || ''} onChange={(v) => setS(set(s, 'bt.comPort', v))} options={[['', '（无）'], ...ports.map((x) => [x.comPort, `${x.comPort} — ${x.name}`])]} />
+        </Field>
+        <Field label="波特率" hint="虚拟串口忽略此值，仅为兼容保留"><input class="input" type="number" {...bind('bt.baudRate', Number)} /></Field>
+      </div>
+    </div>
+    {bt.kind === 'ble' && <div class="warn-box">选中的是 BLE 设备：NexTerm 目前只支持经典蓝牙的 SPP 串口数据通道，BLE 的 GATT 收发尚未实现。请改用经典蓝牙串口模块，或直接用 USB 串口。</div>}
+    {bt.kind !== 'ble' && bt.name && !bt.comPort && <div class="warn-box">该设备还没有 SPP 串口：先在 Windows 蓝牙设置里完成配对，再回到这里点「刷新」；部分模块需要在系统里勾选“串行端口”服务。</div>}
+    <p class="muted small">
+      蓝牙串口是“虚拟 COM 口”方案：NexTerm 通过 Windows 的 SPP 驱动收发数据，与 USB 串口行为一致。
+      若扫描不到设备，请确认模块处于可被发现状态（多数模块上电后仅几分钟内可被发现）。
+    </p>
+  </div>;
+}
+
+function mergeDevices(list, incoming) {
+  const out = list.slice();
+  for (const d of incoming) {
+    const i = out.findIndex((x) => (x.mac && x.mac === d.mac) || x.id === d.id);
+    if (i >= 0) out[i] = { ...out[i], ...d }; else out.push(d);
+  }
+  return out;
 }
 
 function AutoTab({ s, setS, upd, bind }) {
